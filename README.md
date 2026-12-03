@@ -8,7 +8,9 @@ A small command-line expense tracker written in C. It saves your expenses to a C
 - **View mode**: list all expenses, with a total and a total per category
 - **Budget mode**: see this month's spending against your budget and set a new monthly budget
 - **Delete mode**: remove expenses by number, as many as you want
-- Warnings when you pass 80% of your monthly budget, and when you go over it
+- **Category mode**: manage your categories and give each one its own monthly budget
+- Pick a category from a numbered list when adding an expense, or type a new name to create one
+- Warnings when you pass 80% of your monthly budget (overall or per category), and when you go over it
 - Data is saved between runs (`expenses.csv` and `budget.txt`)
 
 ## Project structure
@@ -16,7 +18,8 @@ A small command-line expense tracker written in C. It saves your expenses to a C
 ```
 expense-tracker/
 ├── main.c        # menu loop, picks which mode to run
-├── modes.c/.h    # add, view, budget and delete modes
+├── modes.c/.h    # add, view, budget, delete and category modes
+├── category.c/.h # category list, matching names, per-category spending and warnings
 ├── budget.c/.h   # monthly spending total and budget warnings
 ├── storage.c/.h  # loading and saving expenses.csv and budget.txt
 ├── input.c/.h    # safe input reading, amount and date checks, today's date
@@ -77,15 +80,16 @@ If you switch compilers, run `make clean` first so old object files aren't reuse
 When the program starts you get this menu:
 
 ```
-1) add mode  2) view mode  3) budget mode  4) delete mode  5) quit
+1) add mode  2) view mode  3) budget mode  4) delete mode  5) category mode  6) quit
 ```
 
 Type a number and press Enter.
 
 **Add mode**
 - Date: press Enter for today, or type `YYYY-MM-DD`. Type `q` to leave add mode.
-- Then enter a category, a description and an amount.
-- After each expense it shows your spending for that month against your budget.
+- Pick a category by number from the list, or type a new name to create it (names are not case sensitive, so `Food` and `food` are the same category).
+- Then enter a description and an amount.
+- After each expense it shows your spending for that month against your overall budget, and against the category budget if that category has one.
 
 **View mode**
 - Prints every expense, the overall total and a total per category.
@@ -97,6 +101,12 @@ Type a number and press Enter.
 **Delete mode**
 - Shows the numbered list. Type the number to delete, or `q` to leave.
 
+**Category mode**
+- Shows every category with its monthly budget and what you have spent in it this month.
+- Add a category, set a category budget (`0` removes the budget), or remove a category.
+- A category can only be removed if no expense uses it.
+- Categories already used by old expenses are picked up automatically.
+
 ## Data files
 
 The program creates these in the folder you run it from:
@@ -104,7 +114,8 @@ The program creates these in the folder you run it from:
 | File | Contents |
 |------|----------|
 | `expenses.csv` | one expense per line: `date,category,description,amount` |
-| `budget.txt` | your monthly budget as a single number |
+| `budget.txt` | your overall monthly budget as a single number |
+| `categories.csv` | one category per line: `name,monthly_budget` (`0.00` = no budget) |
 
 Example `expenses.csv`:
 
@@ -115,14 +126,15 @@ Example `expenses.csv`:
 
 ## Notes and limits
 
-- The budget is **monthly**. Spending is grouped by the `YYYY-MM` part of each expense's date.
+- Budgets are **monthly**. Spending is grouped by the `YYYY-MM` part of each expense's date.
+- Category budgets are separate from the overall budget, and both are checked after every expense.
+- Up to 50 categories can be stored.
 - Up to 1000 expenses can be stored.
 - Commas typed into a category or description are replaced with spaces so the CSV stays valid.
 - Dates must be in `YYYY-MM-DD` format.
 
 ## Ideas for later
 
-- Separate budgets per category
 - Filter expenses by month
 - Edit an existing expense
 - Dynamic memory (`malloc`) instead of a fixed 1000-expense array

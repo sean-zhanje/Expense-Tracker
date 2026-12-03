@@ -6,6 +6,8 @@
 Expense expenses[MAX_EXP];
 int     count  = 0;
 double  budget = 0;
+Category cats[MAX_CATS];
+int      cat_count = 0;
 
 void load_expenses(void) {
     FILE *f = fopen(DATA_FILE, "r");
@@ -39,5 +41,24 @@ void save_budget(void) {
     FILE *f = fopen(BUDGET_FILE, "w");
     if (!f) { perror("couldn't save budget"); return; }
     fprintf(f, "%.2f\n", budget);
+    fclose(f);
+}
+
+void load_categories(void) {
+    FILE *f = fopen(CAT_FILE, "r");
+    if (!f) return;
+    while (cat_count < MAX_CATS) {
+        Category c;
+        if (fscanf(f, " %31[^,],%lf", c.name, &c.budget) != 2) break;
+        cats[cat_count++] = c;
+    }
+    fclose(f);
+}
+
+void save_categories(void) {
+    FILE *f = fopen(CAT_FILE, "w");
+    if (!f) { perror("couldn't save categories"); return; }
+    for (int i = 0; i < cat_count; i++)
+        fprintf(f, "%s,%.2f\n", cats[i].name, cats[i].budget);
     fclose(f);
 }

@@ -1,6 +1,6 @@
-CC      ?= cc
+CC     ?= cc
 CFLAGS  = -Wall -Wextra -std=c99 -g
-OBJS    = main.o input.o storage.o budget.o modes.o
+OBJS    = main.o input.o storage.o budget.o category.o modes.o
 HEADERS = $(wildcard *.h)
 
 expense_tracker: $(OBJS)
